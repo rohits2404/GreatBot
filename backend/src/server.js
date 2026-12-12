@@ -6,6 +6,7 @@ import "dotenv/config";
 import { errorHandler } from "./data/assets.js";
 
 import authRouter from "./routes/authRoutes.js";
+import taskRouter from "./routes/taskRoutes.js";
 
 import { connectDB } from "./config/db.js";
 
@@ -18,6 +19,7 @@ app.use(express.json());
 app.get("/", (_req, res) => res.send("Server Is Live"));
 
 app.use("/api/auth", authRouter);
+app.use("/api/tasks", taskRouter);
 
 app.use(errorHandler);
 
