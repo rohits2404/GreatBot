@@ -1,0 +1,177 @@
+import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
+import { FolderOpen, Download, Trash2, FileText } from "lucide-react";
+import toast from "react-hot-toast";
+import { AppLayout } from "../components/layout/AppLayout.jsx";
+import { Button } from "../components/ui/Button.jsx";
+import { Table } from "../components/ui/Table.jsx";
+import { EmptyState } from "../components/ui/EmptyState.jsx";
+import { LoadingState } from "../components/ui/LoadingState.jsx";
+import { ConfirmDialog } from "../components/ui/Modal.jsx";
+import { formatBytes, formatDate } from "../utils/botIcons.jsx";
+import { api } from "../services/api.js";
+
+const FORMAT_FILTERS = ["all", "ts", "csv", "json", "txt", "png"];
+
+const FilesPage = () => {
+    const [files, setFiles] = useState([]);
+    const [formatFilter, setFormatFilter] = useState("all");
+    const [loading, setLoading] = useState(true);
+    const [deleteTarget, setDeleteTarget] = useState(null);
+    const [deleting, setDeleting] = useState(false);
+
+    const loadFiles = useCallback(async (fmt) => {
+        try {
+            const res = await api.get(`/api/files?format=${fmt}`);
+            setFiles(res.files || []);
+        } catch (err) {
+            toast.error(err.message || "Failed To Load Files.");
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        loadFiles(formatFilter);
+    }, [formatFilter, loadFiles]);
+
+    const handleDelete = async () => {
+        if (!deleteTarget) return;
+        setDeleting(true);
+        try {
+            await api.delete(`/api/files/${deleteTarget._id}`);
+            setFiles((prev) => prev.filter((f) => f._id !== deleteTarget._id));
+            toast.success("File Deleted");
+            setDeleteTarget(null);
+        } catch (err) {
+            toast.error(err.message);
+        } finally {
+            setDeleting(false);
+        }
+    };
+
+    const columns = [
+        {
+            key: "originalName",
+            header: "File Name",
+            render: (row) => (
+                <div className="flex items-center gap-2.5">
+                    <FileText className="size-4 text-zinc-400 shrink-0" />
+                    <span className="text-[13px] text-zinc-100">
+                        {row.originalName}
+                    </span>
+                </div>
+            ),
+        },
+        {
+            key: "format",
+            header: "Type",
+            render: (row) => (
+                <span className="px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-200 border border-zinc-700/60 text-[11px] font-semibold uppercase">
+                    {row.format}
+                </span>
+            ),
+        },
+        {
+            key: "size",
+            header: "Size",
+            render: (row) => (
+                <span className="text-xs text-zinc-400">
+                    {formatBytes(row.size)}
+                </span>
+            ),
+        },
+        {
+            key: "taskId",
+            header: "Related Task",
+            render: (row) =>
+                row.taskId ? (
+                    <Link
+                        to={`/tasks/${row.taskId._id}`}
+                        className="text-xs text-zinc-300 hover:text-zinc-100 hover:underline"
+                    >
+                        {row.taskId.title}
+                    </Link>
+                ) : (
+                    <span className="text-xs text-zinc-500">Chat / Upload</span>
+                ),
+        },
+        {
+            key: "createdAt",
+            header: "Created",
+            render: (row) => (
+                <span className="text-xs text-zinc-400">
+                    {formatDate(row.createdAt)}
+                </span>
+            ),
+        },
+        {
+            key: "actions",
+            header: "",
+            className: "text-right",
+            render: (row) => (
+                <div className="flex items-center justify-end gap-1.5">
+                    <a
+                        href={api.fileDownloadUrl(row._id)}
+                        download={row.originalName}
+                    >
+                        <Button variant="outline" size="sm">
+                            <Download className="size-3.5" />
+                            Download
+                        </Button>
+                    </a>
+                    <button
+                        onClick={() => setDeleteTarget(row)}
+                        className="p-1.5 text-zinc-400 hover:text-rose-400 rounded-full hover:bg-rose-500/10 transition cursor-pointer"
+                        title="Delete file"
+                    >
+                        <Trash2 className="size-3.5" />
+                    </button>
+                </div>
+            ),
+        },
+    ];
+
+    return (
+        <AppLayout
+            title="Files & Reports"
+            subtitle="Private Downloadable Reports Generated By Your Bots."
+        >
+            <div className="flex items-center gap-1.5 mb-5">
+                {FORMAT_FILTERS.map((fmt) => (
+                    <button
+                        key={fmt}
+                        onClick={() => setFormatFilter(fmt)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-medium uppercase transition-colors cursor-pointer ${formatFilter === fmt ? "bg-zinc-100 text-zinc-950" : "bg-zinc-900 text-zinc-400 border border-zinc-800 hover:bg-zinc-800 hover:text-zinc-200"}`}
+                    >
+                        {fmt}
+                    </button>
+                ))}
+            </div>
+
+            {loading ? (
+                <LoadingState message="Loading Files..." />
+            ) : files.length === 0 ? (
+                <EmptyState
+                    icon={FolderOpen}
+                    title="No Files Or Reports Yet"
+                    description="Ask Any Bot To Generate A Code File (.TS, .JS, Etc.) Or Report (CSV, TXT, JSON) During A Task Or Chat."
+                />
+            ) : (
+                <Table columns={columns} data={files} />
+            )}
+
+            <ConfirmDialog
+                open={Boolean(deleteTarget)}
+                onClose={() => setDeleteTarget(null)}
+                onConfirm={handleDelete}
+                loading={deleting}
+                title="Delete File"
+                description={`Permanently Delete "${deleteTarget?.originalName}"?`}
+                confirmLabel="Delete File"
+            />
+        </AppLayout>
+    );
+};
+
+export default FilesPage;

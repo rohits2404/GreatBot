@@ -44,6 +44,17 @@ const BotsPage = () => {
 
     const handleDelete = async () => {
         if (!deleteTarget) return;
+        setDeleting(true);
+        try {
+            await api.delete(`/api/bots/${deleteTarget._id}`);
+            setBots((prev) => prev.filter((b) => b._id !== deleteTarget._id));
+            toast.success("Bot Deleted.");
+            setDeleteTarget(null);
+        } catch (err) {
+            toast.error(err.message || "Failed To Delete Bot.");
+        } finally {
+            setDeleting(false);
+        }
     };
 
     const capabilityLabels = (tools = {}) => {
@@ -201,7 +212,7 @@ const BotsPage = () => {
                 onConfirm={handleDelete}
                 loading={deleting}
                 title="Delete Bot"
-                description={`Are You Sure You Want To Delete "${deleteTarget?.name}"? Existing Task History Will Remain, But This bot Cannot Be Recovered.`}
+                description={`Are You Sure You Want To Delete "${deleteTarget?.name}"? Existing Task History Will Remain, But This Bot Cannot Be Recovered.`}
                 confirmLabel="Delete Bot"
             />
 

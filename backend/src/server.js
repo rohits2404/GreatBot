@@ -9,6 +9,7 @@ import authRouter from "./routes/authRoutes.js";
 import taskRouter from "./routes/taskRoutes.js";
 import botRouter from "./routes/botRoutes.js";
 import chatRouter from "./routes/chatRoutes.js";
+import fileRouter from "./routes/fileRoutes.js";
 
 import { connectDB } from "./config/db.js";
 
@@ -24,6 +25,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/tasks", taskRouter);
 app.use("/api/bots", botRouter);
 app.use("/api/chat", chatRouter);
+app.use("/api/files", fileRouter);
 
 app.use(errorHandler);
 

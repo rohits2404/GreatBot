@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { AuthProvider } from "./context/AuthContext";
 import LoginPage from "./pages/LoginPage";
@@ -9,6 +9,7 @@ import BotWizardPage from "./pages/BotWizardPage";
 import BotChatPage from "./pages/BotChatPage";
 import TasksPage from "./pages/TasksPage";
 import TaskDetailPage from "./pages/TaskDetailPage";
+import FilesPage from "./pages/FilesPage";
 import React from "react";
 
 const App = () => {
@@ -35,7 +36,9 @@ const App = () => {
                     <Route path="/bots/:botId/chat" element={<BotChatPage />} />
                     <Route path="/tasks" element={<TasksPage />} />
                     <Route path="/tasks/:id" element={<TaskDetailPage />} />
+                    <Route path="/files" element={<FilesPage />} />
                 </Route>
+                <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
         </AuthProvider>
     );
