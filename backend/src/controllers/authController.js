@@ -2,6 +2,16 @@ import { User } from "../models/User.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
+const isProd = process.env.NODE_ENV === "production";
+
+const cookieOptions = {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? "none" : "lax",
+    path: "/",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+};
+
 export async function signup(req, res) {
     const { name, email, password } = req.body;
     if (await User.exists({ email })) {
@@ -21,13 +31,8 @@ export async function signup(req, res) {
         expiresIn: "7d",
     });
 
-    res.cookie("token", token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    res.cookie("token", token, cookieOptions);
+
     res.json({
         user: {
             id: user._id,
@@ -51,13 +56,8 @@ export async function login(req, res) {
         expiresIn: "7d",
     });
 
-    res.cookie("token", token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    res.cookie("token", token, cookieOptions);
+
     res.json({
         user: {
             id: user._id,
@@ -70,12 +70,7 @@ export async function login(req, res) {
 }
 
 export async function logout(_req, res) {
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-    });
+    res.clearCookie("token", cookieOptions);
     res.json({ ok: true });
 }
 
