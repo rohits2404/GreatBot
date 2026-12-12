@@ -4,6 +4,9 @@ import { AuthProvider } from "./context/AuthContext";
 import LoginPage from "./pages/LoginPage";
 import { ProtectedRoute } from "./components/layout/ProtectedRoute";
 import DashboardPage from "./pages/DashboardPage";
+import BotsPage from "./pages/BotsPage";
+import BotWizardPage from "./pages/BotWizardPage";
+import BotChatPage from "./pages/BotChatPage";
 import React from "react";
 
 const App = () => {
@@ -25,6 +28,9 @@ const App = () => {
                 <Route path="/login" element={<LoginPage mode="login" />} />
                 <Route element={<ProtectedRoute />}>
                     <Route path="/" element={<DashboardPage />} />
+                    <Route path="/bots" element={<BotsPage />} />
+                    <Route path="/bots/new" element={<BotWizardPage />} />
+                    <Route path="/bots/:botId/chat" element={<BotChatPage />} />
                 </Route>
             </Routes>
         </AuthProvider>
