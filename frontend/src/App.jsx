@@ -7,6 +7,8 @@ import DashboardPage from "./pages/DashboardPage";
 import BotsPage from "./pages/BotsPage";
 import BotWizardPage from "./pages/BotWizardPage";
 import BotChatPage from "./pages/BotChatPage";
+import TasksPage from "./pages/TasksPage";
+import TaskDetailPage from "./pages/TaskDetailPage";
 import React from "react";
 
 const App = () => {
@@ -31,6 +33,8 @@ const App = () => {
                     <Route path="/bots" element={<BotsPage />} />
                     <Route path="/bots/new" element={<BotWizardPage />} />
                     <Route path="/bots/:botId/chat" element={<BotChatPage />} />
+                    <Route path="/tasks" element={<TasksPage />} />
+                    <Route path="/tasks/:id" element={<TaskDetailPage />} />
                 </Route>
             </Routes>
         </AuthProvider>
