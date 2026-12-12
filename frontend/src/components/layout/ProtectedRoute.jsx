@@ -1,0 +1,22 @@
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { LoadingState } from "../ui/LoadingState.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
+
+export function ProtectedRoute() {
+    const { user, loading } = useAuth();
+    const location = useLocation();
+
+    if (loading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-zinc-950">
+                <LoadingState message="Checking Session..." />
+            </div>
+        );
+    }
+
+    if (!user) {
+        return <Navigate to="/login" state={{ from: location }} replace />;
+    }
+
+    return <Outlet />;
+}
